@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Spam Detection - Artificial Immune System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        header p {
+            color: #a0a0a0;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #00d2ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2 .icon {
+            font-size: 1.5rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #00d2ff;
+        }
+
+        textarea::placeholder {
+            color: #666;
+        }
+
+        .algorithm-select {
+            margin: 20px 0;
+        }
+
+        .algorithm-select label {
+            display: block;
+            margin-bottom: 10px;
+            color: #a0a0a0;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 10px 15px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            transition: background 0.3s;
+        }
+
+        .radio-option:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .radio-option input {
+            accent-color: #00d2ff;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 210, 255, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-section {
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .verdict {
+            text-align: center;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .verdict.spam {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+        }
+
+        .verdict.legitimate {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+        }
+
+        .verdict h3 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .verdict p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .algorithm-results {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .algorithm-results {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .algo-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .algo-card h4 {
+            color: #00d2ff;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+
+        .algo-card .stat {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .algo-card .stat-label {
+            color: #a0a0a0;
+        }
+
+        .algo-card .stat-value {
+            font-weight: 600;
+        }
+
+        .confidence-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .confidence-fill.spam {
+            background: linear-gradient(90deg, #ff416c, #ff4b2b);
+        }
+
+        .confidence-fill.legitimate {
+            background: linear-gradient(90deg, #11998e, #38ef7d);
+        }
+
+        .info-section {
+            margin-top: 40px;
+        }
+
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .info-card h3 {
+            color: #00d2ff;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .info-card p {
+            color: #a0a0a0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .sample-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-sample {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: transparent;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-sample:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-sample.spam {
+            border-color: #ff416c;
+            color: #ff416c;
+        }
+
+        .btn-sample.legit {
+            border-color: #38ef7d;
+            color: #38ef7d;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #00d2ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: #00d2ff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Email Spam Detection</h1>
+            <p>Using Artificial Immune System (AIS) Algorithms</p>
+        </header>
+
+        <div class="main-content">
+            <div class="card">
+                <h2><span class="icon">&#9993;</span> Email Input</h2>
+
+                <textarea id="emailInput" placeholder="Paste your email content here to check if it's spam..."></textarea>
+
+                <div class="sample-buttons">
+                    <span style="color: #a0a0a0; font-size: 0.85rem;">Try samples:</span>
+                    <button class="btn-sample legit" onclick="loadSample('legitimate')">Legitimate Email</button>
+                    <button class="btn-sample spam" onclick="loadSample('spam')">Spam Email</button>
+                </div>
+
+                <div class="algorithm-select">
+                    <label>Select Algorithm:</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="algorithm" value="both" checked>
+                            <span>Both (Combined)</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="algorithm" value="negative_selection">
+                            <span>Negative Selection</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="algorithm" value="clonal_selection">
+                            <span>Clonal Selection</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="analyzeBtn" onclick="analyzeEmail()">
+                    Analyze Email
+                </button>
+            </div>
+
+            <div class="card">
+                <h2><span class="icon">&#128202;</span> Analysis Results</h2>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Analyzing email with AIS algorithms...</p>
+                </div>
+
+                <div class="result-section" id="results">
+                    <div class="verdict" id="verdict">
+                        <h3 id="verdictText">-</h3>
+                        <p id="verdictConfidence">-</p>
+                    </div>
+
+                    <div class="algorithm-results" id="algoResults">
+                        <!-- Algorithm results will be inserted here -->
+                    </div>
+                </div>
+
+                <div id="noResults" style="text-align: center; padding: 40px; color: #666;">
+                    <p>Enter an email and click "Analyze Email" to see results</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <div class="info-cards">
+                <div class="info-card">
+                    <h3>Negative Selection Algorithm</h3>
+                    <p>
+                        Inspired by T-cell maturation in the biological immune system.
+                        The algorithm generates detector patterns that do not match "self"
+                        (legitimate emails). These detectors are then used to identify
+                        "non-self" patterns (spam). Think of it like training immune cells
+                        to ignore healthy cells and attack foreign invaders.
+                    </p>
+                </div>
+                <div class="info-card">
+                    <h3>Clonal Selection Algorithm</h3>
+                    <p>
+                        Mimics how B-cells respond to antigens through clonal expansion.
+                        When antibodies (pattern matchers) successfully identify spam,
+                        they are cloned and mutated to produce even better detectors.
+                        Uses affinity-based voting where the most similar patterns
+                        determine the classification.
+                    </p>
+                </div>
+                <div class="info-card">
+                    <h3>How It Works</h3>
+                    <p>
+                        The system extracts 20 features from each email including:
+                        text length, uppercase ratio, special characters, URL count,
+                        spam keyword presence, word diversity, and more. These features
+                        are compared against trained immune system patterns to determine
+                        if the email is spam or legitimate.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Email Spam Detection using Artificial Immune System</p>
+            <p style="margin-top: 10px;">Built with Python Flask & AIS Algorithms</p>
+        </footer>
+    </div>
+
+    <script>
+        const sampleEmails = {
+            legitimate: `Hi Team,
+
+I wanted to follow up on our discussion from yesterday's meeting.
+Here are the action items we agreed upon:
+
+1. Complete the quarterly report by Friday
+2. Schedule a review meeting for next week
+3. Send the updated documentation to the client
+
+Please let me know if you have any questions or concerns.
+
+Best regards,
+John`,
+
+            spam: `CONGRATULATIONS!!! YOU HAVE WON $1,000,000!!!
+
+You have been RANDOMLY SELECTED as the WINNER of our INTERNATIONAL LOTTERY!
+
+To claim your PRIZE, click the link below IMMEDIATELY:
+http://claim-your-prize-now.fake
+
+ACT NOW! This offer expires in 24 HOURS!!!
+
+NO PURCHASE NECESSARY! 100% FREE! GUARANTEED WINNER!
+
+Call us NOW at 1-800-SCAM-123 to claim your CASH PRIZE!!!
+
+$$$ MONEY WAITING FOR YOU $$$`
+        };
+
+        function loadSample(type) {
+            document.getElementById('emailInput').value = sampleEmails[type];
+        }
+
+        async function analyzeEmail() {
+            const emailText = document.getElementById('emailInput').value.trim();
+            const algorithm = document.querySelector('input[name="algorithm"]:checked').value;
+            const btn = document.getElementById('analyzeBtn');
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+            const noResults = document.getElementById('noResults');
+
+            if (!emailText) {
+                alert('Please enter an email to analyze');
+                return;
+            }
+
+            // Show loading state
+            btn.disabled = true;
+            loading.classList.add('show');
+            results.classList.remove('show');
+            noResults.style.display = 'none';
+
+            try {
+                const response = await fetch('/api/detect', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email_text: emailText,
+                        algorithm: algorithm
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayResults(data, algorithm);
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                alert('Failed to connect to server. Make sure the backend is running.');
+                console.error(error);
+            } finally {
+                btn.disabled = false;
+                loading.classList.remove('show');
+            }
+        }
+
+        function displayResults(data, algorithm) {
+            const results = document.getElementById('results');
+            const verdict = document.getElementById('verdict');
+            const verdictText = document.getElementById('verdictText');
+            const verdictConfidence = document.getElementById('verdictConfidence');
+            const algoResults = document.getElementById('algoResults');
+
+            results.classList.add('show');
+
+            // Display combined verdict
+            let isSpam, confidence;
+
+            if (data.combined) {
+                isSpam = data.combined.is_spam;
+                confidence = data.combined.confidence;
+            } else if (data.negative_selection) {
+                isSpam = data.negative_selection.is_spam;
+                confidence = data.negative_selection.confidence;
+            } else {
+                isSpam = data.clonal_selection.is_spam;
+                confidence = data.clonal_selection.confidence;
+            }
+
+            verdict.className = 'verdict ' + (isSpam ? 'spam' : 'legitimate');
+            verdictText.textContent = isSpam ? 'SPAM DETECTED' : 'LEGITIMATE EMAIL';
+            verdictConfidence.textContent = `Confidence: ${confidence.toFixed(1)}%`;
+
+            // Display algorithm-specific results
+            algoResults.innerHTML = '';
+
+            if (data.negative_selection) {
+                const ns = data.negative_selection;
+                algoResults.innerHTML += `
+                    <div class="algo-card">
+                        <h4>Negative Selection</h4>
+                        <div class="stat">
+                            <span class="stat-label">Classification:</span>
+                            <span class="stat-value" style="color: ${ns.is_spam ? '#ff416c' : '#38ef7d'}">${ns.is_spam ? 'Spam' : 'Legitimate'}</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Detector Matches:</span>
+                            <span class="stat-value">${ns.details.detector_matches} / ${ns.details.total_detectors}</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Match Ratio:</span>
+                            <span class="stat-value">${ns.details.match_ratio}%</span>
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill ${ns.is_spam ? 'spam' : 'legitimate'}" style="width: ${ns.confidence}%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (data.clonal_selection) {
+                const cs = data.clonal_selection;
+                algoResults.innerHTML += `
+                    <div class="algo-card">
+                        <h4>Clonal Selection</h4>
+                        <div class="stat">
+                            <span class="stat-label">Classification:</span>
+                            <span class="stat-value" style="color: ${cs.is_spam ? '#ff416c' : '#38ef7d'}">${cs.is_spam ? 'Spam' : 'Legitimate'}</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Spam Votes:</span>
+                            <span class="stat-value">${cs.details.spam_votes} / ${cs.details.total_votes}</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Confidence:</span>
+                            <span class="stat-value">${cs.confidence}%</span>
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill ${cs.is_spam ? 'spam' : 'legitimate'}" style="width: ${cs.confidence}%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Check server health on load
+        async function checkServer() {
+            try {
+                const response = await fetch('/api/health');
+                const data = await response.json();
+                if (data.status === 'healthy') {
+                    console.log('Server connected:', data);
+                }
+            } catch (error) {
+                console.warn('Server not available. Make sure to start the backend.');
+            }
+        }
+
+        checkServer();
+    </script>
+</body>
+</html>

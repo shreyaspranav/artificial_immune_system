@@ -1,0 +1,803 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usetikzlibrary{calc}
+\usepackage{datetime}
+\usepackage{background}
+\usepackage{smartdiagram}
+\usepackage{listings}
+\usepackage{float}
+\usetikzlibrary{shapes.geometric, arrows}
+\usepackage{ulem}
+\usepackage{tabularx}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usetikzlibrary{calc}
+\usepackage{background}
+
+\usepackage{float}
+
+\tikzstyle{startstop} = [rectangle, rounded corners, minimum width=3cm, minimum height=1cm,text centered, draw=black, fill=red!30]
+\tikzstyle{process} = [rectangle, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=blue!30]
+\tikzstyle{arrow} = [thick,->,>=stealth]
+
+\geometry{top=1in, bottom=1in, left=1in, right=1in}
+
+% Define colors for code
+\lstset{
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    stringstyle=\color{red},
+    commentstyle=\color{gray},
+    backgroundcolor=\color{lightgray!20},
+    frame=single,
+    breaklines=true,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=5pt,
+    showstringspaces=false
+}
+\geometry{
+ a4paper,
+ total={170mm,257mm},
+ left=20mm,
+ top=20mm,
+}
+% Background setup
+\backgroundsetup{angle=0, scale=1, vshift=-5ex,
+  contents={\tikz[overlay, remember picture]
+    \draw [rounded corners=3pt, line width=1.5pt,
+           color=black, fill=white!80, double=black!90]
+           ($(current page.north west)+(0.5cm,-0.5cm)$)
+           rectangle ($(current page.south east)+(-0.5,0.5)$);}}
+
+\titleformat{\chapter}[hang]
+  {\normalfont\large\bfseries\centering}{\thechapter}{1pc}{}
+\titlespacing*{\chapter}{0pt}{0pt}{14pt}
+
+\titleformat{\section}
+  {\normalfont\fontsize{12}{14}\bfseries}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{*2}{*1.5}
+
+\titleformat{\subsection}
+  {\normalfont\fontsize{12}{14}\bfseries\itshape}{\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{*1.5}{*1}
+
+\titleformat{\subsubsection}
+  {\normalfont\fontsize{12}{14}\bfseries\itshape}{\thesubsubsection}{1em}{}
+\titlespacing*{\subsubsection}{0pt}{*1}{*0.5}
+
+\newdateformat{mydateformat}{\twodigit{\THEDAY}-\twodigit{\THEMONTH}-\THEYEAR}
+% \date{\mydateformat\today}
+
+
+\begin{document}
+\linespread{1.45}\selectfont
+\begin{titlepage}
+    \begin{center}
+        \textsc{\Large \textbf{\textcolor{blue}{B.M.S. COLLEGE OF ENGINEERING}}}\\[0.2cm]
+        \textsc{\large \textbf{(Autonomous College under VTU)}}\\[0.2cm]
+        \textsc{\large \textbf{Bull Temple Road, Basavangudi, Bangalore - 560019}}\\[0.5cm]
+
+        \includegraphics[scale=0.75]{logo.png}\\[0.2cm]
+        \textbf{\Large DevOps}\\[0.1cm]
+        \textsc{23DS6AEDOP}\\[0.2cm]
+        \textit{Submitted by}\\[0.3cm]
+        \textbf{\textcolor{red}{Shreyas C V (1BM22CD059)}}\\[0.3cm]
+        \textbf{\textcolor{red}{Aditya Ekbote (1BM22CD002)}}\\[0.3cm]
+        \textbf{\textcolor{red}{Chandamuri Tharun Kumar Reddy (1BM22CD020)}}\\[0.3cm]
+        \textit{in partial fulfillment of the requirements for the award of degree}\\[0.2cm]
+
+        \textbf{BACHELOR OF ENGINEERING}\\[0.15cm]
+        \textit{in}\\[0.2cm]
+        \textbf{Computer Science \& Engineering (Data Science)}\\[0.2cm]
+
+        \textbf{Under the Guidance of}\\[0.25cm]
+        \textbf{Prof. Manoj Kumar S}\\[0.15cm]
+        Assistant Professor\\[0.55cm]
+        \textbf{Department of CSE (Data Science)}, \\
+        \textbf{B.M.S. College of Engineering}\\[0.3cm]
+
+        \textbf{AY 2024-2025}
+    \end{center}
+\end{titlepage}
+
+
+\begin{center}
+        \textsc{\Large \textbf{\textcolor{blue}{B.M.S. COLLEGE OF ENGINEERING}}}\\[0.2cm]
+        \textsc{\large \textbf{(Autonomous College under VTU)}}\\[0.2cm]
+        \textsc{\large \textbf{Bull Temple Road, Basavangudi, Bangalore - 560019}}\\[0.5cm]
+        \includegraphics[width=0.2\textwidth]{logo.png}\\[0.2cm]
+\end{center}
+
+\begin{center}
+    \textbf{\Large \underline{DECLARATION}}
+\end{center}
+
+\noindent We, hereby declare that the Laboratory Report on \textbf{\textit{Bio Inspired Algorithms (23DS6AEDOP)}}  is a bonafide
+work and has been carried out by us under the guidance of faculty \textbf{Manoj Kumar S}, Assistant
+Professor, Department of CSE(DS), B.M.S. College of Engineering, Bengaluru, in partial
+fulfillment of the requirements of the degree of Bachelor of Engineering in Computer Science
+\& Engineering (Data Science) of Visvesvaraya Technological University, Belagavi.
+I further declare that, to the best of my knowledge and belief, this report has not been submitted
+either in part or in full to any other university/college.
+\vspace{0.3cm}
+
+\begin{center}
+    \textbf{\underline{Candidate details}}
+\end{center}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{|c|X|c|c|}
+    \hline
+    \textbf \textbf{Student Name} & \textbf{USN} & \textbf{Student's Signature} \\
+    \hline
+    Shreyas C V & 1BM22CD059 &  \\
+    Aditya Ekbote & 1BM22CD002 &  \\
+    Chandamuri Tharun Kumar Reddy & 1BM22CD020 &  \\
+    \hline
+\end{tabularx}
+\end{center}
+
+\vspace{0.2cm}
+\noindent Place: Bengaluru\\
+Date: \mydateformat\today\\ [0.8cm]
+\noindent Certified that the candidate is a student of Department of CSE (Data Science), B.M.S. College
+of Engineering. They have carried out the \textbf{Laboratory Report} on \textbf{Bio Inspired Algorithms (23DS6AEDOP).}
+The work is original and duly certify the same.
+\begin{flushleft}
+    Signature of Guide \hfill HOD Signature \\ \vspace{0.2cm}
+    \textbf{Prof. Sandhya G} \hfill \textbf{Dr. Shambhavi B. R.}
+\end{flushleft}
+
+\tableofcontents
+\newpage
+
+\chapter{Email Spam Detection Using Artificial Immune System Algorithms}
+
+\section{Introduction to Optimization Problems}
+
+Optimization problems are fundamental challenges in computer science, mathematics, and engineering that involve finding the best solution from a set of possible solutions. These problems are ubiquitous in real-world applications, ranging from resource allocation and scheduling to machine learning and pattern recognition.
+
+\subsection{Definition and Characteristics}
+
+An optimization problem can be formally defined as finding a solution $x^*$ from a feasible set $S$ that minimizes (or maximizes) an objective function $f(x)$:
+
+\begin{equation}
+x^* = \arg\min_{x \in S} f(x)
+\end{equation}
+
+Optimization problems exhibit several key characteristics:
+
+\begin{itemize}
+    \item \textbf{Search Space:} The set of all possible solutions that can be explored
+    \item \textbf{Objective Function:} A mathematical function that quantifies the quality of a solution
+    \item \textbf{Constraints:} Conditions that restrict the feasible solutions
+    \item \textbf{Global vs. Local Optima:} The challenge of finding the best overall solution versus settling for locally optimal solutions
+\end{itemize}
+
+\subsection{Types of Optimization Problems}
+
+\begin{enumerate}
+    \item \textbf{Continuous Optimization:} Variables can take any real value within a range
+    \item \textbf{Discrete/Combinatorial Optimization:} Variables take values from a finite or countable set
+    \item \textbf{Constrained vs. Unconstrained:} Based on the presence of constraints
+    \item \textbf{Single-objective vs. Multi-objective:} Based on the number of objective functions
+\end{enumerate}
+
+\subsection{Challenges in Traditional Optimization}
+
+Traditional optimization methods such as gradient descent, linear programming, and dynamic programming face several limitations:
+
+\begin{itemize}
+    \item Susceptibility to local optima in non-convex problems
+    \item High computational complexity for NP-hard problems
+    \item Difficulty handling discontinuous or non-differentiable functions
+    \item Inability to adapt to dynamic environments
+\end{itemize}
+
+These limitations have motivated the development of nature-inspired algorithms, which offer robust and flexible alternatives for solving complex optimization problems.
+
+\section{What are Nature-Inspired Algorithms?}
+
+Nature-inspired algorithms (NIAs) are computational methods that draw inspiration from natural phenomena, biological processes, and physical systems to solve complex optimization and computational problems. These algorithms mimic the problem-solving strategies observed in nature, which have evolved over millions of years.
+
+\subsection{Fundamental Principles}
+
+Nature-inspired algorithms are built on several key principles:
+
+\begin{enumerate}
+    \item \textbf{Population-Based Search:} Maintaining multiple candidate solutions that evolve simultaneously
+    \item \textbf{Stochastic Exploration:} Using randomness to explore the solution space effectively
+    \item \textbf{Adaptive Behavior:} Adjusting search strategies based on feedback from the environment
+    \item \textbf{Self-Organization:} Emergent collective behavior from simple individual rules
+    \item \textbf{Survival of the Fittest:} Preferentially selecting better solutions for reproduction
+\end{enumerate}
+
+\subsection{Advantages of Nature-Inspired Algorithms}
+
+\begin{itemize}
+    \item \textbf{Global Search Capability:} Ability to escape local optima through stochastic mechanisms
+    \item \textbf{Parallelism:} Population-based approaches enable parallel evaluation
+    \item \textbf{Flexibility:} Applicable to various problem types without significant modifications
+    \item \textbf{Robustness:} Resilient to noise and incomplete information
+    \item \textbf{No Gradient Requirements:} Work with non-differentiable and discontinuous functions
+\end{itemize}
+
+\subsection{Historical Development}
+
+The field of nature-inspired computing has evolved significantly:
+
+\begin{itemize}
+    \item \textbf{1960s-1970s:} Evolutionary algorithms and genetic algorithms emerged
+    \item \textbf{1980s:} Simulated annealing and artificial neural networks gained prominence
+    \item \textbf{1990s:} Swarm intelligence algorithms (ACO, PSO) were introduced
+    \item \textbf{2000s-Present:} Artificial Immune Systems, bacterial foraging, and many novel bio-inspired algorithms emerged
+\end{itemize}
+
+\section{Classification of Nature-Inspired Algorithms}
+
+Nature-inspired algorithms can be classified into several categories based on their source of inspiration:
+
+\subsection{Evolutionary Algorithms}
+
+Inspired by Darwin's theory of evolution and natural selection:
+
+\begin{itemize}
+    \item \textbf{Genetic Algorithm (GA):} Mimics natural selection with crossover and mutation operators
+    \item \textbf{Genetic Programming (GP):} Evolves computer programs as tree structures
+    \item \textbf{Evolution Strategies (ES):} Focuses on self-adaptive mutation
+    \item \textbf{Differential Evolution (DE):} Uses vector differences for mutation
+\end{itemize}
+
+\subsection{Swarm Intelligence Algorithms}
+
+Based on collective behavior of social organisms:
+
+\begin{itemize}
+    \item \textbf{Particle Swarm Optimization (PSO):} Inspired by bird flocking and fish schooling
+    \item \textbf{Ant Colony Optimization (ACO):} Mimics pheromone-based ant foraging
+    \item \textbf{Bee Colony Optimization:} Based on honey bee foraging behavior
+    \item \textbf{Firefly Algorithm:} Inspired by bioluminescent communication
+\end{itemize}
+
+\subsection{Artificial Immune System (AIS) Algorithms}
+
+Inspired by the vertebrate immune system:
+
+\begin{itemize}
+    \item \textbf{Negative Selection Algorithm:} Mimics T-cell maturation for anomaly detection
+    \item \textbf{Clonal Selection Algorithm:} Based on B-cell response and affinity maturation
+    \item \textbf{Immune Network Theory:} Models interactions between immune cells
+    \item \textbf{Danger Theory:} Focuses on distinguishing dangerous from safe patterns
+\end{itemize}
+
+\subsection{Physics-Based Algorithms}
+
+Inspired by physical and chemical processes:
+
+\begin{itemize}
+    \item \textbf{Simulated Annealing:} Mimics the annealing process in metallurgy
+    \item \textbf{Gravitational Search Algorithm:} Based on Newton's law of gravity
+    \item \textbf{Electromagnetic-like Algorithm:} Inspired by electromagnetic attraction and repulsion
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.5cm]
+    \node (nia) [startstop] {Nature-Inspired Algorithms};
+    \node (ea) [process, below left of=nia, xshift=-2.5cm, yshift=-1cm] {Evolutionary};
+    \node (si) [process, below of=nia, yshift=-1cm] {Swarm Intelligence};
+    \node (ais) [process, below right of=nia, xshift=2.5cm, yshift=-1cm] {Immune Systems};
+    \node (pb) [process, below of=si, yshift=-0.5cm] {Physics-Based};
+
+    \draw [arrow] (nia) -- (ea);
+    \draw [arrow] (nia) -- (si);
+    \draw [arrow] (nia) -- (ais);
+    \draw [arrow] (nia) -- (pb);
+\end{tikzpicture}
+\caption{Classification of Nature-Inspired Algorithms}
+\end{figure}
+
+\section{Problem Statement}
+
+\subsection{Background}
+
+Email spam remains one of the most persistent cybersecurity challenges, with spam messages constituting a significant portion of global email traffic. Traditional spam detection methods, including rule-based filters and statistical classifiers, often struggle to adapt to evolving spam tactics and may produce high false-positive rates.
+
+\subsection{Problem Definition}
+
+The objective of this project is to develop an intelligent email spam detection system using Artificial Immune System (AIS) algorithms. Specifically, we aim to:
+
+\begin{enumerate}
+    \item Implement the \textbf{Negative Selection Algorithm (NSA)} to detect anomalous email patterns
+    \item Implement the \textbf{Clonal Selection Algorithm (CLONALG)} for adaptive spam classification
+    \item Create an ensemble approach combining both algorithms for robust detection
+    \item Develop a web-based interface for real-time spam detection
+\end{enumerate}
+
+\subsection{Mathematical Formulation}
+
+Given an email $e$, we extract a feature vector $\mathbf{x} \in \mathbb{R}^{20}$ and classify it as:
+
+\begin{equation}
+\text{Class}(e) =
+\begin{cases}
+\text{SPAM} & \text{if } f(\mathbf{x}) > \theta \\
+\text{LEGITIMATE} & \text{otherwise}
+\end{cases}
+\end{equation}
+
+where $f(\mathbf{x})$ is the detection function and $\theta$ is the classification threshold.
+
+\subsection{Feature Space}
+
+The system extracts 20 normalized features from each email:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|l|l|}
+\hline
+\textbf{Feature} & \textbf{Description} & \textbf{Normalization} \\
+\hline
+$x_1$ & Email length & $\div 5000$ \\
+$x_2$ & Uppercase letter ratio & Direct ratio \\
+$x_3$ & Special character density & Count of !\$\%\&*@\# \\
+$x_4$ & URL count & $\div 10$ \\
+$x_5$ & Exclamation mark density & Normalized count \\
+$x_6$ & Dollar sign presence & $\div 5$ \\
+$x_7$ - $x_{16}$ & Spam keyword presence & 10 keyword groups \\
+$x_{17}$ & Average word length & $\div 15$ \\
+$x_{18}$ & Number density & Digit ratio \\
+$x_{19}$ & Phone number patterns & Boolean (0 or 1) \\
+$x_{20}$ & Word diversity & Unique/Total ratio \\
+\hline
+\end{tabular}
+\caption{Email Feature Extraction Schema}
+\end{table}
+
+\section{Implementation and Results}
+
+\subsection{System Architecture}
+
+The spam detection system consists of three main components:
+
+\begin{enumerate}
+    \item \textbf{Backend (Flask API):} Handles spam detection requests and model management
+    \item \textbf{Frontend (Web Interface):} Provides user interaction for email classification
+    \item \textbf{AIS Engine:} Implements the core detection algorithms
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=2cm]
+    \node (user) [startstop] {User Interface};
+    \node (api) [process, below of=user] {Flask API Server};
+    \node (nsa) [process, below left of=api, xshift=-1.5cm] {Negative Selection};
+    \node (clonal) [process, below right of=api, xshift=1.5cm] {Clonal Selection};
+    \node (result) [startstop, below of=api, yshift=-2cm] {Classification Result};
+
+    \draw [arrow] (user) -- node[right] {Email Text} (api);
+    \draw [arrow] (api) -- (nsa);
+    \draw [arrow] (api) -- (clonal);
+    \draw [arrow] (nsa) -- (result);
+    \draw [arrow] (clonal) -- (result);
+    \draw [arrow] (result) -- (user);
+\end{tikzpicture}
+\caption{System Architecture}
+\end{figure}
+
+\subsection{Negative Selection Algorithm Implementation}
+
+The Negative Selection Algorithm is inspired by T-cell maturation in the thymus, where T-cells that react to self-antigens are eliminated.
+
+\subsubsection{Algorithm Steps}
+
+\begin{enumerate}
+    \item \textbf{Initialization:} Generate 100 random detector patterns (20-dimensional vectors)
+    \item \textbf{Censoring:} Remove detectors that match legitimate email patterns
+    \item \textbf{Refinement:} Move surviving detectors closer to known spam patterns
+    \item \textbf{Detection:} Test incoming emails against all detectors
+\end{enumerate}
+
+\subsubsection{Affinity Calculation}
+
+The affinity between a detector $\mathbf{d}$ and an email feature vector $\mathbf{x}$ is calculated using Euclidean distance:
+
+\begin{equation}
+\text{Affinity}(\mathbf{d}, \mathbf{x}) = \sqrt{\sum_{i=1}^{20} (d_i - x_i)^2}
+\end{equation}
+
+A match occurs when Affinity $< \theta_{detect} = 0.35$.
+
+\subsubsection{Implementation Code}
+
+\begin{lstlisting}[language=Python, caption=Negative Selection Algorithm Core]
+class NegativeSelectionDetector:
+    def __init__(self, num_detectors=100,
+                 feature_dim=20, threshold=0.35):
+        self.num_detectors = num_detectors
+        self.feature_dim = feature_dim
+        self.threshold = threshold
+        self.detectors = []
+
+    def _calculate_affinity(self, v1, v2):
+        return np.sqrt(np.sum((v1 - v2) ** 2))
+
+    def train(self, legitimate_samples, spam_samples):
+        # Generate and censor detectors
+        while len(self.detectors) < self.num_detectors:
+            detector = np.random.rand(self.feature_dim)
+            if not self._matches_self(detector,
+                                      legitimate_samples):
+                # Refine toward spam patterns
+                detector = self._refine_detector(
+                    detector, spam_samples)
+                self.detectors.append(detector)
+
+    def detect(self, email_features):
+        matches = sum(1 for d in self.detectors
+            if self._calculate_affinity(d, email_features)
+               < self.threshold)
+        return matches / len(self.detectors) > 0.15
+\end{lstlisting}
+
+\subsection{Clonal Selection Algorithm Implementation}
+
+The Clonal Selection Algorithm is inspired by the B-cell response to antigens, involving cloning and hypermutation.
+
+\subsubsection{Algorithm Steps}
+
+\begin{enumerate}
+    \item \textbf{Initialization:} Create 50 antibody patterns from training data
+    \item \textbf{Affinity Evaluation:} Calculate affinity between antibodies and antigens
+    \item \textbf{Clonal Expansion:} Clone top-performing antibodies (5 clones each)
+    \item \textbf{Hypermutation:} Apply mutations inversely proportional to affinity
+    \item \textbf{Selection:} Replace worst antibodies with improved clones
+    \item \textbf{Iteration:} Repeat for 50 generations
+\end{enumerate}
+
+\subsubsection{Affinity Function}
+
+\begin{equation}
+\text{Affinity}(\mathbf{a}, \mathbf{x}) = \frac{1}{1 + \|\mathbf{a} - \mathbf{x}\|_2}
+\end{equation}
+
+\subsubsection{Mutation Operation}
+
+The mutation rate is inversely proportional to affinity:
+
+\begin{equation}
+P_{mutation} = e^{-\rho \cdot \text{Affinity}}
+\end{equation}
+
+where $\rho$ is a decay constant.
+
+\subsubsection{Implementation Code}
+
+\begin{lstlisting}[language=Python, caption=Clonal Selection Algorithm Core]
+class ClonalSelectionDetector:
+    def __init__(self, population_size=50,
+                 clone_factor=5, mutation_rate=0.1):
+        self.population_size = population_size
+        self.clone_factor = clone_factor
+        self.mutation_rate = mutation_rate
+        self.antibodies = []
+
+    def _hypermutate(self, antibody, affinity):
+        mutated = antibody.copy()
+        mutation_prob = self.mutation_rate * (1 - affinity)
+        for i in range(len(mutated)):
+            if np.random.random() < mutation_prob:
+                mutated[i] += np.random.normal(0, 0.1)
+                mutated[i] = np.clip(mutated[i], 0, 1)
+        return mutated
+
+    def train(self, training_samples, generations=50):
+        # Initialize antibodies
+        self._initialize_population(training_samples)
+
+        for gen in range(generations):
+            for antigen in training_samples:
+                # Select top antibodies
+                top_abs = self._select_top(antigen, 5)
+                # Clone and mutate
+                clones = []
+                for ab, affinity in top_abs:
+                    for _ in range(self.clone_factor):
+                        clone = self._hypermutate(ab, affinity)
+                        clones.append(clone)
+                # Replace worst antibodies
+                self._replace_worst(clones)
+
+    def detect(self, email_features):
+        # Top-10 voting mechanism
+        top_10 = self._get_top_matches(email_features, 10)
+        spam_votes = sum(1 for ab in top_10
+                        if ab['label'] == 1)
+        return spam_votes / 10 > 0.5
+\end{lstlisting}
+
+\subsection{Results and Classification Output}
+
+The system provides comprehensive classification results:
+
+\begin{lstlisting}[language=Python, caption=API Response Structure]
+{
+    "negative_selection": {
+        "is_spam": true/false,
+        "confidence": 0-100,
+        "details": {
+            "detector_matches": 45,
+            "total_detectors": 100,
+            "match_ratio": 45.0
+        }
+    },
+    "clonal_selection": {
+        "is_spam": true/false,
+        "confidence": 0-100,
+        "details": {
+            "spam_votes": 8,
+            "total_votes": 10
+        }
+    },
+    "combined": {
+        "is_spam": true/false,
+        "confidence": average,
+        "verdict": "SPAM" or "LEGITIMATE"
+    }
+}
+\end{lstlisting}
+
+\subsection{Sample Detection Results}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Email Type} & \textbf{NSA Confidence} & \textbf{CLONALG Confidence} & \textbf{Verdict} \\
+\hline
+Professional Email & 12\% & 15\% & LEGITIMATE \\
+Newsletter & 28\% & 22\% & LEGITIMATE \\
+Lottery Scam & 89\% & 94\% & SPAM \\
+Phishing Attempt & 82\% & 88\% & SPAM \\
+Marketing Email & 45\% & 52\% & SPAM \\
+\hline
+\end{tabular}
+\caption{Sample Classification Results}
+\end{table}
+
+\section{Performance Metrics and Benchmarking}
+
+\subsection{Evaluation Metrics}
+
+The spam detection system is evaluated using standard classification metrics:
+
+\subsubsection{Confusion Matrix Components}
+
+\begin{itemize}
+    \item \textbf{True Positive (TP):} Spam correctly identified as spam
+    \item \textbf{True Negative (TN):} Legitimate email correctly identified
+    \item \textbf{False Positive (FP):} Legitimate email incorrectly flagged as spam
+    \item \textbf{False Negative (FN):} Spam incorrectly classified as legitimate
+\end{itemize}
+
+\subsubsection{Performance Metrics}
+
+\begin{equation}
+\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}
+\end{equation}
+
+\begin{equation}
+\text{Precision} = \frac{TP}{TP + FP}
+\end{equation}
+
+\begin{equation}
+\text{Recall (Sensitivity)} = \frac{TP}{TP + FN}
+\end{equation}
+
+\begin{equation}
+\text{F1-Score} = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}
+\end{equation}
+
+\subsection{Algorithm Parameters}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Parameter} & \textbf{NSA} & \textbf{CLONALG} \\
+\hline
+Population Size & 100 detectors & 50 antibodies \\
+Feature Dimension & 20 & 20 \\
+Detection Threshold & 0.35 & N/A \\
+Clone Factor & N/A & 5 \\
+Mutation Rate & N/A & 0.1 \\
+Generations & 1 & 50 \\
+Voting Mechanism & 15\% match ratio & Top-10 majority \\
+\hline
+\end{tabular}
+\caption{Algorithm Configuration Parameters}
+\end{table}
+
+\subsection{Model Size and Storage}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Model} & \textbf{File Size} & \textbf{Components} \\
+\hline
+Negative Selection & 40,814 bytes & 100 detectors $\times$ 20 features \\
+Clonal Selection & 9,168 bytes & 50 antibodies $\times$ 20 features + labels \\
+\hline
+\end{tabular}
+\caption{Model Storage Requirements}
+\end{table}
+
+\subsection{Training Data Composition}
+
+\begin{itemize}
+    \item \textbf{Legitimate Emails:} 20 samples (professional communications)
+    \item \textbf{Spam Emails:} 20 samples (common spam patterns)
+    \item \textbf{Total Training Set:} 40 email samples
+\end{itemize}
+
+\section{Advantages and Limitations}
+
+\subsection{Advantages}
+
+\subsubsection{Biological Inspiration Benefits}
+
+\begin{enumerate}
+    \item \textbf{Adaptive Learning:} The immune-inspired approach allows the system to adapt to new spam patterns through retraining
+    \item \textbf{Diversity Maintenance:} Population-based methods maintain diverse detection patterns
+    \item \textbf{Self-Organization:} Detectors and antibodies self-organize during training without explicit programming
+    \item \textbf{Distributed Detection:} Multiple detectors/antibodies work together for robust classification
+\end{enumerate}
+
+\subsubsection{Technical Advantages}
+
+\begin{enumerate}
+    \item \textbf{Ensemble Approach:} Combining NSA and CLONALG reduces false negatives
+    \item \textbf{Transparency:} Both algorithms provide interpretable confidence scores
+    \item \textbf{Modularity:} Individual algorithms can be used independently
+    \item \textbf{Real-time Detection:} Efficient inference for instant classification
+    \item \textbf{Model Persistence:} Trained models saved as JSON for quick loading
+\end{enumerate}
+
+\subsubsection{Practical Benefits}
+
+\begin{enumerate}
+    \item \textbf{Web Interface:} User-friendly front-end for easy testing
+    \item \textbf{API Support:} RESTful API enables integration with other systems
+    \item \textbf{Retraining Capability:} Can incorporate new samples dynamically
+    \item \textbf{Detailed Feedback:} Users see reasoning from both algorithms
+\end{enumerate}
+
+\subsection{Limitations}
+
+\subsubsection{Algorithm-Specific Limitations}
+
+\begin{enumerate}
+    \item \textbf{Limited Training Data:} Only 40 training samples may not capture all spam variations
+    \item \textbf{Feature Engineering Dependency:} Performance depends on quality of extracted features
+    \item \textbf{Threshold Sensitivity:} Detection thresholds require careful tuning
+    \item \textbf{Computational Overhead:} CLONALG training involves multiple generations
+\end{enumerate}
+
+\subsubsection{Technical Limitations}
+
+\begin{enumerate}
+    \item \textbf{No Deep Learning:} Does not leverage neural network capabilities for feature learning
+    \item \textbf{Fixed Feature Set:} 20 pre-defined features may miss important patterns
+    \item \textbf{Binary Classification:} Only distinguishes spam vs. legitimate (no spam type categorization)
+    \item \textbf{English-Centric:} Feature extraction optimized for English emails
+\end{enumerate}
+
+\subsubsection{Practical Limitations}
+
+\begin{enumerate}
+    \item \textbf{Concept Drift:} Spam patterns evolve; model needs periodic retraining
+    \item \textbf{Adversarial Attacks:} Sophisticated spammers may craft emails to evade detection
+    \item \textbf{No Attachment Analysis:} Only analyzes email text, not attachments
+    \item \textbf{Limited Context:} Does not consider sender reputation or email headers
+\end{enumerate}
+
+\section{Future Scope}
+
+\subsection{Algorithm Enhancements}
+
+\begin{enumerate}
+    \item \textbf{Hybrid Algorithms:} Combine AIS with deep learning for improved feature extraction
+    \item \textbf{Danger Theory Integration:} Implement danger signals for context-aware detection
+    \item \textbf{Dynamic Threshold Adjustment:} Automatically tune detection thresholds based on performance
+    \item \textbf{Multi-class Classification:} Categorize spam types (phishing, scam, advertising, etc.)
+\end{enumerate}
+
+\subsection{Feature Engineering Improvements}
+
+\begin{enumerate}
+    \item \textbf{NLP Integration:} Use word embeddings and sentiment analysis
+    \item \textbf{Header Analysis:} Include email header features for sender verification
+    \item \textbf{Link Analysis:} Deep inspection of URLs and domains
+    \item \textbf{Attachment Scanning:} Analyze attached files for malicious content
+\end{enumerate}
+
+\subsection{System Scalability}
+
+\begin{enumerate}
+    \item \textbf{Distributed Processing:} Deploy across multiple servers for high-volume email filtering
+    \item \textbf{Real-time Learning:} Implement online learning for continuous model updates
+    \item \textbf{Cloud Integration:} Deploy as a cloud-based spam filtering service
+    \item \textbf{Email Client Plugins:} Develop browser and email client extensions
+\end{enumerate}
+
+\subsection{Security Enhancements}
+
+\begin{enumerate}
+    \item \textbf{Adversarial Robustness:} Train models to resist adversarial examples
+    \item \textbf{Federated Learning:} Collaborative training across organizations without sharing data
+    \item \textbf{Explainable AI:} Provide detailed explanations for classification decisions
+    \item \textbf{Privacy Preservation:} Implement differential privacy for user data protection
+\end{enumerate}
+
+\subsection{Research Directions}
+
+\begin{enumerate}
+    \item \textbf{Comparative Studies:} Benchmark against traditional ML classifiers
+    \item \textbf{Parameter Optimization:} Use meta-heuristics to optimize algorithm parameters
+    \item \textbf{Transfer Learning:} Apply pre-trained models to related security tasks
+    \item \textbf{Temporal Analysis:} Study spam pattern evolution over time
+\end{enumerate}
+
+\section{References}
+
+\begin{enumerate}
+    \item De Castro, L. N., \& Timmis, J. (2002). \textit{Artificial Immune Systems: A New Computational Intelligence Approach}. Springer-Verlag.
+
+    \item Forrest, S., Perelson, A. S., Allen, L., \& Cherukuri, R. (1994). Self-nonself discrimination in a computer. \textit{Proceedings of IEEE Symposium on Security and Privacy}, 202-212.
+
+    \item De Castro, L. N., \& Von Zuben, F. J. (2002). Learning and optimization using the clonal selection principle. \textit{IEEE Transactions on Evolutionary Computation}, 6(3), 239-251.
+
+    \item Dasgupta, D. (1999). \textit{Artificial Immune Systems and Their Applications}. Springer-Verlag.
+
+    \item Brownlee, J. (2005). \textit{Clonal Selection Theory \& CLONALG: The Clonal Selection Classification Algorithm}. Technical Report.
+
+    \item Timmis, J., Hone, A., Stibor, T., \& Clark, E. (2008). Theoretical advances in artificial immune systems. \textit{Theoretical Computer Science}, 403(1), 11-32.
+
+    \item Aickelin, U., \& Dasgupta, D. (2005). Artificial immune systems. \textit{Search Methodologies}, 375-399.
+
+    \item Hofmeyr, S. A., \& Forrest, S. (2000). Architecture for an artificial immune system. \textit{Evolutionary Computation}, 8(4), 443-473.
+
+    \item Yang, X. S. (2014). \textit{Nature-Inspired Optimization Algorithms}. Elsevier.
+
+    \item Kennedy, J., \& Eberhart, R. (1995). Particle swarm optimization. \textit{Proceedings of IEEE International Conference on Neural Networks}, 1942-1948.
+
+    \item Dorigo, M., \& Stutzle, T. (2004). \textit{Ant Colony Optimization}. MIT Press.
+
+    \item Goldberg, D. E. (1989). \textit{Genetic Algorithms in Search, Optimization, and Machine Learning}. Addison-Wesley.
+
+    \item Flask Documentation. (2024). \textit{Flask Web Development Framework}. Retrieved from https://flask.palletsprojects.com/
+
+    \item NumPy Documentation. (2024). \textit{NumPy: The Fundamental Package for Scientific Computing}. Retrieved from https://numpy.org/doc/
+\end{enumerate}
+
+\end{document}
