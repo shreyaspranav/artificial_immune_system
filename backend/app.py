@@ -8,16 +8,18 @@ import os
 import sys
 from typing import List, Tuple, Dict, Optional
 import numpy as np
+from datasets import load_dataset
+
 
 from ais_detector import NegativeSelectionDetector, ClonalSelectionDetector
 
 DATASET_SAMPLE_SIZE = 2000
-NS_NUM_DETECTORS = 1000
-NS_DETECTION_THRESHOLD = 0.3
-CS_POPULATION_SIZE = 100
+NS_NUM_DETECTORS = 50
+NS_DETECTION_THRESHOLD = 0.5
+CS_POPULATION_SIZE = 50
 CS_CLONE_FACTOR = 5
 CS_MUTATION_RATE = 0.1
-CS_GENERATIONS = 100
+CS_GENERATIONS = 50
 
 app = Flask(__name__, static_folder='../frontend')
 CORS(app)
@@ -27,7 +29,6 @@ clonal_selection_detector = None
 MODEL_DIR = os.path.join(os.path.dirname(__file__), 'models')
 
 class DatasetLoader:
-    """Load and prepare datasets for training"""
     
     @staticmethod
     def load_huggingface_dataset(dataset_name: str = "yxzwayne/email-spam-10k",
@@ -36,26 +37,7 @@ class DatasetLoader:
                                  val_split: float = 0.15,
                                  random_seed: int = 42,
                                  balance_classes: bool = True) -> Dict[str, List[Tuple[str, int]]]:
-        """
-        Load dataset from HuggingFace
-        
-        Args:
-            dataset_name: HuggingFace dataset identifier
-            sample_size: Number of samples to use per class if balance_classes=True, 
-                        total samples if balance_classes=False (None for all)
-            train_split: Proportion of data for training
-            val_split: Proportion of data for validation
-            random_seed: Random seed for reproducibility
-            balance_classes: If True, ensures equal number of spam and legitimate emails
-            
-        Returns:
-            Dictionary with 'train', 'val', 'test' splits as list of (text, label) tuples
-        """
-        try:
-            from datasets import load_dataset
-        except ImportError:
-            raise ImportError("Please install datasets: pip install datasets")
-        
+
         print(f"Loading dataset: {dataset_name}")
         dataset = load_dataset(dataset_name)
         
@@ -122,13 +104,11 @@ class DatasetLoader:
     
     @staticmethod
     def separate_by_label(data: List[Tuple[str, int]]) -> Tuple[List[str], List[str]]:
-        """Separate data into legitimate and spam lists"""
         legitimate = [text for text, label in data if label == 0]
         spam = [text for text, label in data if label == 1]
         return legitimate, spam
 
 def initialize_detectors():
-    """Initialize and train both detector types"""
     global negative_selection_detector, clonal_selection_detector
 
     os.makedirs(MODEL_DIR, exist_ok=True)
@@ -189,27 +169,16 @@ def initialize_detectors():
 
 @app.route('/')
 def serve_frontend():
-    """Serve the main frontend page"""
     return send_from_directory(app.static_folder, 'index.html')
 
 
 @app.route('/static/<path:path>')
 def serve_static(path):
-    """Serve static files"""
     return send_from_directory(os.path.join(app.static_folder, 'static'), path)
 
 
 @app.route('/api/detect', methods=['POST'])
 def detect_spam():
-    """
-    Detect if an email is spam
-
-    Request body:
-    {
-        "email_text": "The email content to analyze",
-        "algorithm": "negative_selection" | "clonal_selection" | "both"
-    }
-    """
     data = request.get_json()
 
     if not data or 'email_text' not in data:
@@ -267,16 +236,6 @@ def detect_spam():
 
 @app.route('/api/retrain', methods=['POST'])
 def retrain_models():
-    """
-    Retrain models with additional samples
-
-    Request body:
-    {
-        "legitimate_emails": ["email1", "email2", ...],
-        "spam_emails": ["spam1", "spam2", ...],
-        "sample_size": 2000
-    }
-    """
     global negative_selection_detector, clonal_selection_detector
 
     data = request.get_json()
@@ -332,7 +291,6 @@ def retrain_models():
 
 @app.route('/api/info', methods=['GET'])
 def get_info():
-    """Get information about the AIS algorithms"""
     return jsonify({
         'algorithms': {
             'negative_selection': {

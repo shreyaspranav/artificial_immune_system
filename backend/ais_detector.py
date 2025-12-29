@@ -11,8 +11,6 @@ import json
 import os
 
 class PublicSpamKeywords:
-    """Collections of spam keywords from various sources"""
-    
     SPAMASSASSIN_KEYWORDS = [
         'free', 'cash', 'prize', 'winner', 'won', 'claim', 'bonus',
         'credit', 'loan', 'debt', 'mortgage', 'refinance', 'rates',
@@ -64,8 +62,6 @@ class PublicSpamKeywords:
                 PublicSpamKeywords.SCAM_KEYWORDS)
 
 class EmailFeatureExtractor:
-    """Extract numerical features from email text for AIS processing"""
-
     def __init__(self):
         self.spam_keywords = PublicSpamKeywords.get_all_keywords()
 
@@ -134,24 +130,11 @@ class EmailFeatureExtractor:
 
 
 class NegativeSelectionDetector:
-    """
-    Negative Selection Algorithm (NSA) Detector
-
-    Biological inspiration: T-cells in the immune system undergo negative selection
-    where cells that react to self-antigens are eliminated. The remaining T-cells
-    can detect foreign antigens (non-self).
-
-    Implementation:
-    1. Generate random detector vectors
-    2. Remove detectors that match any "self" (legitimate email) patterns
-    3. Use remaining detectors to identify "non-self" (spam)
-    """
-
     def __init__(self, num_detectors: int = 100, feature_dim: int = 20,
                  detection_threshold: float = 0.3):
         self.num_detectors = num_detectors
         self.feature_dim = feature_dim
-        self.detection_threshold = detection_threshold
+        self.detection_threshold = np.sqrt(feature_dim) * detection_threshold
         self.detectors: List[np.ndarray] = []
         self.feature_extractor = EmailFeatureExtractor()
         self.is_trained = False
@@ -170,14 +153,6 @@ class NegativeSelectionDetector:
 
     def train(self, legitimate_emails: List[str], spam_emails: List[str] = None,
               max_self_samples: int = 2000):
-        """
-        Train the detector using negative selection
-
-        Args:
-            legitimate_emails: List of legitimate (non-spam) email texts
-            spam_emails: Optional list of spam emails (used to refine detectors)
-            max_self_samples: Maximum number of legitimate emails to use for training
-        """
         print(f"Training Negative Selection Detector...")
         
         if len(legitimate_emails) > max_self_samples:
@@ -224,7 +199,6 @@ class NegativeSelectionDetector:
         print(f"Training complete: {len(self.detectors)} detectors generated")
 
     def _refine_detectors(self, spam_patterns: List[np.ndarray]):
-        """Move detectors closer to known spam patterns (clonal selection inspiration)"""
         for i, detector in enumerate(self.detectors):
             min_dist = float('inf')
             nearest_spam = None
@@ -238,12 +212,6 @@ class NegativeSelectionDetector:
                 self.detectors[i] = detector + 0.1 * (nearest_spam - detector)
 
     def detect(self, email_text: str) -> Tuple[bool, float, Dict]:
-        """
-        Detect if email is spam
-
-        Returns:
-            Tuple of (is_spam, confidence, details)
-        """
         if not self.is_trained:
             raise ValueError("Detector not trained. Call train() first.")
 
@@ -260,8 +228,10 @@ class NegativeSelectionDetector:
 
         match_ratio = matches / len(self.detectors) if self.detectors else 0
 
-        is_spam = match_ratio > 0.15
-        confidence = min(match_ratio * 3, 1.0)
+        is_spam = match_ratio > 0.05
+        
+        # Confidence increases with match ratio
+        confidence = min(match_ratio * 5, 1.0)  # Scale appropriately
 
         details = {
             'feature_vector': features.tolist(),
@@ -299,6 +269,8 @@ class NegativeSelectionDetector:
         precision = true_pos / (true_pos + false_pos) if (true_pos + false_pos) > 0 else 0
         recall = true_pos / (true_pos + false_neg) if (true_pos + false_neg) > 0 else 0
         f1 = 2 * precision * recall / (precision + recall) if (precision + recall) > 0 else 0
+
+        print(f"-----------------{precision}")
         
         results = {
             'accuracy': accuracy,
@@ -310,9 +282,6 @@ class NegativeSelectionDetector:
             'false_positives': false_pos,
             'false_negatives': false_neg
         }
-        
-        print(f"Results: Accuracy={accuracy:.3f}, Precision={precision:.3f}, "
-              f"Recall={recall:.3f}, F1={f1:.3f}")
         
         return results
 
@@ -341,19 +310,6 @@ class NegativeSelectionDetector:
 
 
 class ClonalSelectionDetector:
-    """
-    Clonal Selection Algorithm for spam detection
-
-    Biological inspiration: When B-cells recognize an antigen, they undergo
-    clonal expansion and affinity maturation to produce better antibodies.
-
-    Implementation:
-    1. Initialize antibody population
-    2. For each training sample, select antibodies with highest affinity
-    3. Clone and mutate selected antibodies
-    4. Replace worst antibodies with mutated clones
-    """
-
     def __init__(self, population_size: int = 50, feature_dim: int = 20,
                  clone_factor: int = 5, mutation_rate: float = 0.1):
         self.population_size = population_size
@@ -380,15 +336,6 @@ class ClonalSelectionDetector:
 
     def train(self, legitimate_emails: List[str], spam_emails: List[str],
               generations: int = 50, max_samples_per_class: int = 1000):
-        """
-        Train using clonal selection
-        
-        Args:
-            legitimate_emails: List of legitimate email texts
-            spam_emails: List of spam email texts
-            generations: Number of evolution generations
-            max_samples_per_class: Maximum samples per class to use
-        """
         print(f"Training Clonal Selection Detector...")
         
         if len(legitimate_emails) > max_samples_per_class:
@@ -448,7 +395,6 @@ class ClonalSelectionDetector:
         print(f"Clonal selection training complete: {len(self.antibodies)} antibodies")
 
     def detect(self, email_text: str) -> Tuple[bool, float, Dict]:
-        """Detect if email is spam"""
         if not self.is_trained:
             raise ValueError("Detector not trained")
 
@@ -474,7 +420,6 @@ class ClonalSelectionDetector:
         return is_spam, confidence, details
     
     def evaluate(self, test_data: List[Tuple[str, int]]) -> Dict:
-        """Evaluate detector on test data"""
         print("Evaluating Clonal Selection Detector...")
         
         true_pos = 0
@@ -511,13 +456,9 @@ class ClonalSelectionDetector:
             'false_negatives': false_neg
         }
         
-        print(f"Results: Accuracy={accuracy:.3f}, Precision={precision:.3f}, "
-              f"Recall={recall:.3f}, F1={f1:.3f}")
-        
         return results
 
     def save_model(self, filepath: str):
-        """Save model to file"""
         model_data = {
             'antibodies': [(ab[0].tolist(), ab[1]) for ab in self.antibodies],
             'population_size': self.population_size,
@@ -528,7 +469,6 @@ class ClonalSelectionDetector:
             json.dump(model_data, f)
 
     def load_model(self, filepath: str):
-        """Load model from file"""
         with open(filepath, 'r') as f:
             model_data = json.load(f)
 
